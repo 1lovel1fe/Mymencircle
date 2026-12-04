@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Men Circle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, quiet, practical — a circle's shared notebook, not a bank.
+   IDEA: the paper grid on the venue wall: who paid, who comes, what's in the pot.
+   PICTURE: the grid itself, front and centre, coloured cells as the story.
+   COLOUR and TYPE: teal brand, green paid, amber pending, red costs; Space Grotesk numbers, Inter body.
+   LAYOUT: sticky header with nav, one wide scrollable table per page, dialogs for every edit. */
+:root{color-scheme:light dark;
+--bg:light-dark(hsl(220 20% 97%),hsl(230 22% 9%));--ink:light-dark(hsl(230 25% 12%),hsl(220 20% 93%));
+--card:light-dark(#fff,hsl(230 20% 13%));--pri:light-dark(hsl(191 70% 35%),hsl(191 60% 50%));--prif:#fff;
+--muted:light-dark(hsl(220 15% 93%),hsl(230 15% 20%));--mf:light-dark(hsl(220 10% 42%),hsl(220 10% 66%));
+--line:light-dark(hsl(220 15% 88%),hsl(230 15% 24%));--ok:hsl(150 60% 40%);--pend:hsl(36 95% 55%);
+--bad:light-dark(hsl(0 72% 50%),hsl(0 72% 62%));--costbg:light-dark(hsl(0 75% 94%),hsl(0 40% 22%));--costink:light-dark(hsl(0 75% 38%),hsl(0 80% 80%));
+--orbg:light-dark(hsl(30 100% 90%),hsl(30 50% 24%));--orink:light-dark(hsl(25 90% 35%),hsl(30 90% 78%));
+--vio:hsl(262 60% 55%);--ind:hsl(232 55% 52%);--r:12px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hin{max-width:100rem;margin:auto;padding:0 max(16px,1.5vw);height:64px;display:flex;align-items:center;gap:12px}
+.logo{width:36px;height:36px;border-radius:12px;background:var(--pri);color:#fff;display:grid;place-items:center;flex:none}
+.brand{font:700 18px "Space Grotesk";white-space:nowrap}.who{color:var(--mf);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{margin-left:auto;display:flex;gap:4px}
+nav a{flex:none;white-space:nowrap;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;color:var(--mf);text-decoration:none;font-weight:500;font-size:14px}
+nav a:hover{background:var(--muted)}nav a.on{background:var(--pri);color:var(--prif)}
+.ib.burger{display:none;margin-left:auto}
+@media(max-width:1020px){nav{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;background:var(--card);border-bottom:1px solid var(--line);padding:8px}nav.open{display:flex}.ib.burger{display:grid}}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{max-width:100rem;margin:auto;padding:24px max(16px,1.5vw) 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 2px #0000000d}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.top h1{font-size:clamp(24px,3vw,32px);margin:0 auto 0 0;line-height:1.1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:600;font-size:14px;background:var(--muted);white-space:nowrap}
+.chip.pri{background:color-mix(in srgb,var(--pri) 14%,transparent);color:var(--pri)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mf);margin-bottom:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.btn{min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{background:var(--muted)}.btn.p{background:var(--pri);border-color:var(--pri);color:var(--prif)}.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.d{color:var(--bad)}.btn.g{border-color:transparent;background:none}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.ib{width:40px;height:40px;padding:0;border-radius:10px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--mf)}.ib:hover{background:var(--muted)}
+.note{padding:10px 14px;border-radius:10px;background:var(--muted);color:var(--mf);font-size:14px;margin-bottom:14px}
+.note.warn{background:var(--orbg);color:var(--orink)}
+.empty{padding:40px;text-align:center;color:var(--mf)}
+</style>
+<header><div class="hin">
+  <div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div>
+  <span class="brand">My Men Circle</span><span class="who" id="who"></span>
+  <button class="ib burger" id="burger" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <nav id="nav"></nav>
+</div></header>
+
+<style>
+.tw{overflow-x:auto;border-radius:var(--r)}
+table.g{border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content;min-width:100%}
+.g th,.g td{border-bottom:1px solid var(--line);padding:4px;text-align:center;vertical-align:middle}
+.g th{font-weight:600;font-size:13px;padding:10px 4px;color:var(--mf)}
+.g th.now{background:color-mix(in srgb,var(--pri) 7%,transparent);color:var(--pri)}.g td.now{background:color-mix(in srgb,var(--pri) 4%,transparent)}
+.g .nm{position:sticky;left:0;background:var(--card);text-align:left;font-weight:600;padding-left:12px;width:120px;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g .col{width:92px}.g .pcol{width:104px}
+.g tr.band td{font:700 11px Inter;letter-spacing:.06em;text-align:left;padding:6px 12px;color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--card))}
+.g tr.band.cost td{color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+.cell{width:100%;min-height:38px;border:0;border-radius:8px;cursor:pointer;font:600 13px "Space Grotesk";display:flex;align-items:center;justify-content:center;gap:4px;padding:4px}
+.cell[disabled]{cursor:default}
+.c-ok{background:var(--ok);color:#fff}.c-pend{background:var(--pend);color:#3a2500}.c-none{background:var(--muted);color:color-mix(in srgb,var(--mf) 50%,transparent)}
+.k-ok{background:var(--costbg);color:var(--costink)}.k-pend{background:var(--orbg);color:var(--orink)}
+tr.dim .cell:not(.mine){opacity:.5}tr.me .nm{color:var(--pri)}
+.nm .edit{border:0;background:none;color:var(--mf);cursor:pointer;padding:2px;vertical-align:middle}
+.page-arrows{display:flex;gap:2px;justify-content:space-between}
+.addcat{display:flex;gap:6px;padding:6px 0}.addcat input{width:150px}
+</style>
+<main id="main"><div class="empty">Opening the circle…</div></main>
+
+<style>
+.ov{position:fixed;inset:0;background:#0007;z-index:50;display:none;align-items:flex-end;justify-content:center;padding:0}
+.ov.on{display:flex}@media(min-width:600px){.ov{align-items:center;padding:20px}}
+.dlg{background:var(--card);width:100%;max-width:460px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:20px}
+@media(min-width:600px){.dlg{border-radius:16px}}
+.dlg h2{margin:0 0 4px;font-size:20px}.dlg .sub{color:var(--mf);font-size:14px;margin:0 0 14px}
+label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 4px;color:var(--mf)}
+input.t,select.t,textarea.t{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+textarea.t{min-height:70px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.row .sp{flex:1}
+.bank{font-size:13px;background:var(--muted);border-radius:10px;padding:10px 12px;margin-top:12px;line-height:1.6}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--pri)}
+.stat{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:4px}
+.st{border:1px solid var(--line);border-radius:12px;padding:10px 6px;background:var(--card);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:600;font-size:13px;min-height:64px;transition:transform .12s}
+.st.sel{box-shadow:0 0 0 2px var(--card),0 0 0 4px currentColor;transform:scale(1.04)}
+.s-present{color:var(--ok)}.s-maybe{color:hsl(36 85% 42%)}.s-not{color:var(--bad)}.s-host{color:var(--vio)}.s-co-host{color:var(--ind)}
+.pill{width:100%;min-height:38px;border:0;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px;font-weight:600;font-size:12px;padding:4px}
+.p-present{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.p-maybe{background:color-mix(in srgb,var(--pend) 22%,transparent);color:hsl(36 85% 38%)}
+.p-not{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad)}.p-host{background:color-mix(in srgb,var(--vio) 15%,transparent);color:var(--vio)}
+.p-co-host{background:color-mix(in srgb,var(--ind) 15%,transparent);color:var(--ind)}.p-none{background:var(--muted);color:color-mix(in srgb,var(--mf) 50%,transparent)}
+.pill svg.i,.cell svg.i{width:13px;height:13px}.past{opacity:.5}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:60;font-size:14px;display:none;max-width:90vw}
+</style>
+<div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+
+<style>
+.pot{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:700px){.pot{grid-template-columns:1fr}}
+.potbig{padding:24px}.potbig .num{font-size:clamp(44px,8vw,72px);font-weight:700;line-height:1}.pos{color:var(--ok)}.neg{color:var(--bad)}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mini .card{padding:14px}.mini b{display:block;font:700 22px "Space Grotesk";margin-top:2px}
+.seg{display:inline-flex;background:var(--muted);border-radius:10px;padding:3px}.seg button{border:0;background:none;padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:600}.seg button.on{background:var(--card);box-shadow:0 1px 2px #0002}
+.led{display:grid;gap:8px;margin-top:12px}
+.le{display:flex;align-items:center;gap:12px;padding:12px 14px;border-left:4px solid var(--ok)}.le.out{border-left-color:var(--bad)}
+.le .tx{flex:1}.le .tx small{display:block;color:var(--mf);white-space:pre-line}.le .amt{font:700 17px "Space Grotesk";white-space:nowrap}
+.badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--muted);white-space:nowrap}.badge.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.badge.pe{background:var(--orbg);color:var(--orink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .wd{text-align:center;font-size:12px;font-weight:600;color:var(--mf)}
+.day{min-height:4.5rem;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:6px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+@media(min-width:700px){.day{min-height:5.5rem}}.day.out{visibility:hidden}.day.today{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 6%,var(--card))}
+.day b{font-size:13px}.bchip{font-size:11px;font-weight:600;background:color-mix(in srgb,var(--pend) 25%,transparent);color:hsl(30 80% 30%);border-radius:6px;padding:1px 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gl{display:grid;gap:12px;max-width:820px}.gl .card{padding:18px 20px;display:flex;gap:14px}
+.gn{width:32px;height:32px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font:700 14px "Space Grotesk";flex:none}
+.gl h3{margin:2px 0 4px;font-size:17px}.gl p{margin:0;color:var(--mf)}.gl ul{margin:6px 0 0;padding-left:18px}
+.ok-ul li::marker{color:var(--pri)}.no-ul li::marker{color:var(--bad)}
+.set{display:grid;gap:16px;max-width:760px}.set .card{padding:20px}.set h2{margin:0 0 4px;font-size:19px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}
+.mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.mrow.paused{opacity:.55}
+.av{width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--pri) 15%,transparent);color:var(--pri);display:grid;place-items:center;font-weight:700;flex:none}
+.mrow .tx{flex:1}.mrow small{display:block;color:var(--mf);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.login{max-width:420px;margin:6vh auto;padding:28px}.login h1{margin:0 0 6px;font-size:28px}
+.pin{letter-spacing:.5em;font:600 22px "Space Grotesk"!important;text-align:center}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>{const n=Number(v)||0;return(n<0?'-€':'€')+Math.abs(n).toFixed(2)};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const TZ='Europe/Lisbon';
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const pad=n=>String(n).padStart(2,'0');
+const ymOf=(y,m)=>y+'-'+pad(m);
+const ymLabel=ym=>MON[+ym.slice(5)-1]+' '+ym.slice(0,4);
+const dParse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+const dStr=d=>d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
+const dLabel=s=>{const d=dParse(s);return d.getUTCDate()+' '+MON[d.getUTCMonth()]};
+const I=n=>'<svg class="i" viewBox="0 0 24 24">'+({
+ wallet:'<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15v4M3 5v14a2 2 0 0 0 2 2h15v-4"/><path d="M21 11h-4a2 2 0 0 0 0 4h4z"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/>',
+ cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>',
+ coins:'<circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1 1 10.3 18M7 6h1v4M16.7 13.9l.7.7-2.8 2.8"/>',
+ book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M8 7h8"/>',
+ cake:'<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1M2 21h20M7 8v3M12 8v3M17 8v3M7 4h.01M12 4h.01M17 4h.01"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+ crown:'<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7z"/><path d="M5 20h14"/>',
+ guitar:'<path d="m20 2-5.5 5.5M18 6l-2-2M11.5 12.5 9 15"/><path d="M14 10a4 4 0 0 0-5.6 0L7 11.5a3 3 0 0 0-3.5 1.1A4 4 0 0 0 9 18.4a3 3 0 0 0 1.1-3.5l1.5-1.4a4 4 0 0 0 0-5.6"/>',
+ note:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+ left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',home:'<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+ pen:'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',plus:'<path d="M12 5v14M5 12h14"/>'
+}[n]||'')+'</svg>';
+
+// ====== SUPABASE CONNECTION — fill in your project's URL and anon (public) key ======
+const CFG={url:'https://davrnsqevwqxqatzsgio.supabase.co',key:'sb_publishable_blaRYZSK7PIQZcJLFAUJzw_IoeiECZY'};
+// ===================================================================================
+const S={members:{},pay:{},conf:{},pres:{},costs:{},pins:{},settings:{},appr:{}};
+const ME={mid:null,owner:false,canWrite:true};
+let TOKEN=null,PUB=null,loaded=false,offline=false;
+const needCfg=CFG.url.includes('YOUR-PROJECT')||CFG.key.includes('YOUR-ANON');
+try{TOKEN=localStorage.getItem('mmc_token')}catch{}
+async function rpc(fn,args){const r=await fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:CFG.key.startsWith('sb_')?{apikey:CFG.key,'Content-Type':'application/json'}:{apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+ if(!r.ok)throw{code:'net',message:await r.text().catch(()=>'')};return r.json()}
+function applyDoc(path,data){const[c,id]=path.split('/');
+ if(path==='circle/settings'){S.settings=data||{};return}if(path==='appr/costs'){S.appr=data?.c||{};return}
+ if(!S[c])return;if(data)S[c][id]=data;else delete S[c][id]}
+function authLost(){TOKEN=null;try{localStorage.removeItem('mmc_token')}catch{};ME.mid=null;loaded=false;loadPublic()}
+async function put(p,d,merge){const r=await rpc('mmc_put',{p_token:TOKEN,p_path:p,p_data:d,p_merge:!!merge});if(r.error){if(r.error==='auth')authLost();throw{code:r.error}}applyDoc(p,r.data);sched()}
+async function del(p){const r=await rpc('mmc_del',{p_token:TOKEN,p_path:p});if(r.error){if(r.error==='auth')authLost();throw{code:r.error}}applyDoc(p,null);sched()}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const db={doc:p=>({set:d=>put(p,d,false),update:d=>put(p,d,true),delete:()=>del(p)}),collection:c=>({doc:()=>db.doc(c+'/'+newId())})};
+let lastKey='',pendingRender=false;
+document.addEventListener('focusout',()=>{if(pendingRender){pendingRender=false;setTimeout(sched,250)}});
+async function load(){if(!TOKEN)return;try{const r=await rpc('mmc_load',{p_token:TOKEN});if(r.error){authLost();return}
+ const key=JSON.stringify(r);if(key===lastKey&&loaded){offline=false;return}lastKey=key;
+ for(const k of['members','pay','conf','pres','costs'])S[k]={};S.settings={};S.appr={};
+ for(const[p,d]of Object.entries(r.docs))applyDoc(p,d);S.pins=Object.fromEntries((r.pins||[]).map(i=>[i,true]));
+ ME.mid=r.me.member_id;ME.owner=!!r.me.is_admin;loaded=true;offline=false}catch{offline=true}
+ if(document.activeElement?.closest?.('#main form'))pendingRender=true;else sched()}
+async function loadPublic(){try{PUB=await rpc('mmc_public');offline=false}catch{offline=true}sched()}
+let view='payment',wStart=null,pStart=null,ledF='all',ledP='',bMonth=null,navOpen=false,newCats=[];
+
+const MONTHS=[];for(let y=2025;y<=2028;y++)for(let m=1;m<=12;m++)MONTHS.push(ymOf(y,m));
+const SESS=[];{let d=dParse('2026-06-16');for(let i=0;i<80;i++){SESS.push(dStr(d));d=new Date(d.getTime()+14*864e5)}}
+const fee=()=>Number(S.settings.monthly_fee??15);
+const byName=(a,b)=>a.name.localeCompare(b.name);
+const memberList=()=>Object.entries(S.members).map(([id,m])=>({id,...m})).sort(byName);
+const active=()=>memberList().filter(m=>m.is_active!==false);
+const meId=()=>loaded&&ME.mid&&S.members[ME.mid]?ME.mid:null;
+const canRow=mid=>ME.canWrite&&(ME.owner||mid===meId());
+
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',3800)}
+let q=Promise.resolve();
+const write=fn=>{const p=q.then(fn).then(()=>true,e=>{toast(({forbidden:'Not allowed — only an admin can change this.',approved:'This cost is approved; only an admin can change it.',auth:'Your session ended — please log in again.',net:'No connection — not saved. Try again.'})[e&&e.code]||'Could not save, try again.');return false});q=p;return p};
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+const setMap=(path,key,map)=>write(()=>db.doc(path).set({[key]:map}));
+
+// money
+function payState(mid,ym){const c=S.conf[mid]?.m?.[ym],p=S.pay[mid]?.m?.[ym];if(c)return{st:'ok',a:c.a,c:p?.c||'',at:c.at};if(p)return{st:'pend',a:p.a,c:p.c||''};return{st:'none'}}
+const costTotal=c=>Math.round((Number(c.amount)||0)*(Number(c.times)||1)*100)/100;
+function money(){let ci=0,co=0,pi=0,po=0;
+ for(const mid in S.members){const pm=S.pay[mid]?.m||{},cm=S.conf[mid]?.m||{};
+  for(const ym in cm)ci+=Number(cm[ym].a)||0;for(const ym in pm)if(!cm[ym])pi+=Number(pm[ym].a)||0}
+ for(const id in S.costs){const t=costTotal(S.costs[id]);if(S.appr[id])co+=Number(S.appr[id].a)||0;else po+=t}
+ const st=Number(S.settings.start_amount)||0;return{pot:st+ci-co,ci,co,pi,po,st}}
+const bankBlock=()=>{const s=S.settings;if(!s.holder&&!s.iban)return'<div class="bank">Payment details are not set yet (an admin can add them in Settings).</div>';
+ return'<div class="bank"><b>Pay to</b><br>'+esc(s.holder)+'<br>IBAN '+esc(s.iban)+(s.bic?'<br>BIC '+esc(s.bic):'')+'</div>'};
+const bankText=()=>{const s=S.settings;return s.iban?`Pay to: ${s.holder}\nIBAN ${s.iban}${s.bic?'\nBIC '+s.bic:''}`:''};
+
+// birthdays
+const parseB=v=>{if(!v||typeof v!=='string')return null;const p=v.split('-');return p.length===3?{m:+p[1],d:+p[2]}:null};
+function bdayNear(m,date){const b=parseB(m.birthday);if(!b)return null;const D=dParse(date);
+ for(const y of[D.getUTCFullYear(),D.getUTCFullYear()-1]){const bd=new Date(Date.UTC(y,b.m-1,b.d));const diff=(D-bd)/864e5;if(diff>=0&&diff<=14)return{date:dStr(bd),turn:m.birth_year?y-m.birth_year:null}}return null}
+
+// ---------- render ----------
+let raf=0;const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})};
+const NAV=[['payment','Payment','wallet'],['presence','Presence','cal'],['pot','Pot','coins'],['guidelines','Guidelines','book'],['birthdays','Birthdays','cake'],['account','Settings','gear']];
+function render(){
+ const mid=meId();const m=mid&&S.members[mid];
+ $('#who').textContent=m?'› '+m.name:'';
+ $('#nav').innerHTML=mid?NAV.map(([k,l,i])=>`<a href="#${k}" class="${view===k?'on':''}">${I(i)}${l}</a>`).join(''):'';
+ $('#nav').classList.toggle('open',navOpen);$('#burger').style.visibility=mid?'visible':'hidden';
+ const main=$('#main');
+ if(needCfg){main.innerHTML='<div class="card login"><h1>Almost there</h1><p>Fill in your Supabase URL and anon key at the top of the script in this file (look for SUPABASE CONNECTION).</p></div>';return}
+ const off=offline?'<div class="note warn">Can’t reach the circle’s data right now — check your connection. Retrying…</div>':'';
+ if(!mid){if(TOKEN&&!loaded||!TOKEN&&!PUB){main.innerHTML=off+'<div class="empty">Opening the circle…</div>';return}
+  if(!$('#lg'))main.innerHTML=off+vLogin();return}
+ const pre=off;
+ main.innerHTML=pre+({payment:vPayment,presence:vPresence,pot:vPot,guidelines:vGuide,birthdays:vBirth,account:vAccount}[view]||vPayment)();
+}
+function vLogin(){
+ const opts=(PUB||[]).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+ return`<div class="card login"><h1>Welcome, brother</h1><p class="sub" style="color:var(--mf);margin:0 0 8px">Pick your name and enter your PIN. First time? Choose a PIN of 4 to 6 digits — you’ll stay signed in on this device.</p>
+ <form id="lg"><label class="f" for="lg-m">Your name</label><select class="t" id="lg-m" required><option value="">Choose…</option>${opts}</select>
+ <div id="lg-pins"></div><p id="lg-err" style="color:var(--bad);min-height:1.4em;margin:8px 0 0"></p>
+ <div class="row"><button class="btn p sp" type="submit">Enter the circle</button></div></form></div>`}
+function loginPins(){const sel=$('#lg-m').value;const box=$('#lg-pins');if(!sel){box.innerHTML='';return}
+ box.innerHTML=(PUB||[]).find(x=>x.id===sel)?.has_pin?`<label class="f" for="lg-p">PIN</label><input class="t pin" id="lg-p" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required>`
+ :`<label class="f" for="lg-p">Choose a PIN</label><input class="t pin" id="lg-p" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" required><label class="f" for="lg-p2">Repeat PIN</label><input class="t pin" id="lg-p2" type="password" inputmode="numeric" maxlength="6" required>`}
+
+function curIdx(){return MONTHS.indexOf(today().slice(0,7))}
+function initWindow(){if(wStart!==null)return;let c=curIdx();if(c<0)c=MONTHS.length-7;
+ if(c>0){const prev=MONTHS[c-1];if(!active().every(m=>payState(m.id,prev).st==='ok'))c--}
+ wStart=Math.max(0,Math.min(MONTHS.length-7,c))}
+function costsAt(desc,ym,venue){return Object.entries(S.costs).filter(([,c])=>ymOf(c.year,c.month)===ym&&(venue?c.is_venue:!c.is_venue&&c.description===desc)).map(([id,c])=>({id,...c}))}
+function costCell(desc,ym,venue,now){const cs=costsAt(desc,ym,venue);
+ if(!cs.length)return`<td class="${now}"><button class="cell c-none" data-act="cost" data-d="${esc(desc)}" data-ym="${ym}" data-v="${venue?1:''}">—</button></td>`;
+ const tot=cs.reduce((s,c)=>s+costTotal(c),0),ap=cs.every(c=>S.appr[c.id]),note=cs.some(c=>c.comment);
+ return`<td class="${now}"><button class="cell ${ap?'k-ok':'k-pend'}" data-act="cost" data-d="${esc(desc)}" data-ym="${ym}" data-v="${venue?1:''}">${eur(tot)}${note?I('note'):''}</button></td>`}
+function vPayment(){initWindow();const cols=MONTHS.slice(wStart,wStart+7),cur=today().slice(0,7),me=meId(),mo=money(),act=active();
+ const head=`<tr><th class="nm"><div class="page-arrows"><button class="ib" data-act="wprev" aria-label="Earlier">${I('left')}</button><button class="ib" data-act="wnext" aria-label="Later">${I('right')}</button></div></th>${cols.map(ym=>`<th class="col ${ym===cur?'now':''}">${ymLabel(ym)}</th>`).join('')}</tr>`;
+ const rows=act.map(m=>{const own=m.id===me,can=canRow(m.id);return`<tr class="${ME.owner?'':'dim'} ${own?'me':''}"><td class="nm" title="${esc(m.name)}">${esc(m.name)}</td>${cols.map(ym=>{const p=payState(m.id,ym);
+  return`<td class="${ym===cur?'now':''}"><button class="cell c-${p.st} ${own||ME.owner?'mine':''}" data-act="pay" data-m="${esc(m.id)}" data-ym="${ym}" ${can||p.st==='ok'?'':'disabled'}>${p.st==='none'?'—':eur(p.a)}</button></td>`}).join('')}</tr>`}).join('');
+ const vl=S.settings.venue_label||'Venue';
+ const cats=[...new Set([...Object.values(S.costs).filter(c=>!c.is_venue).map(c=>c.description),...newCats])].sort((a,b)=>a.localeCompare(b));
+ const costRows=`<tr><td class="nm" style="color:var(--costink)">${I('home')} ${esc(vl)}</td>${cols.map(ym=>costCell('',ym,true,ym===cur?'now':'')).join('')}</tr>`+
+  cats.map(c=>`<tr><td class="nm" title="${esc(c)}">${ME.owner?`<button class="edit" data-act="rename" data-d="${esc(c)}" aria-label="Rename">${I('pen')}</button>`:''}${esc(c)}</td>${cols.map(ym=>costCell(c,ym,false,ym===cur?'now':'')).join('')}</tr>`).join('');
+ return`<div class="top"><h1>Payment overview</h1><span class="chip pri">${I('wallet')}Pot: ${eur(mo.pot)}</span><span class="chip">${I('users')}${act.length} active</span></div>
+ <div class="legend"><span><i style="background:var(--ok)"></i>Paid &amp; confirmed</span><span><i style="background:var(--pend)"></i>Paid (pending)</span><span><i style="background:var(--muted)"></i>Unpaid</span><span><i style="background:var(--costbg)"></i>Cost (approved)</span><span><i style="background:var(--orbg)"></i>Cost (pending)</span></div>
+ <div class="card tw"><table class="g"><thead>${head}</thead><tbody><tr class="band"><td colspan="8">INCOME</td></tr>${rows}<tr class="band cost"><td colspan="8">COSTS</td></tr>${costRows}
+ <tr><td class="nm" colspan="8"><form class="addcat" id="addcat"><input class="t" id="nc" placeholder="New cost category" style="min-height:36px;font-size:14px" ${ME.canWrite?'':'disabled'}><button class="btn" ${ME.canWrite?'':'disabled'}>${I('plus')}Add</button></form></td></tr></tbody></table></div>`}
+
+function vPresence(){const t=today();if(pStart===null){pStart=SESS.findIndex(s=>s>=t);if(pStart<0)pStart=SESS.length-7;pStart=Math.min(pStart,SESS.length-7)}
+ const cols=SESS.slice(pStart,pStart+7),act=active(),me=meId();
+ const cnt=s=>act.reduce((n,m)=>{const r=S.pres[m.id]?.d?.[s];return n+(r&&['present','host','co-host'].includes(r.s)?1:0)},0);
+ const icon={present:'check',maybe:'help',not:'x',host:'crown','co-host':'users'},lbl={present:'Present',maybe:'Maybe',not:'Not',host:'Host','co-host':'Co-host'};
+ const head=`<tr><th class="nm"><div class="page-arrows"><button class="ib" data-act="pprev" aria-label="Earlier">${I('left')}</button><button class="ib" data-act="pnext" aria-label="Later">${I('right')}</button></div></th>${cols.map(s=>`<th class="pcol ${s===t?'now':''} ${s<t?'past':''}"><div style="font-weight:700;color:${s===t?'var(--pri)':'var(--ink)'}">${dLabel(s)}</div><div style="font-weight:400">${WD[dParse(s).getUTCDay()]}</div></th>`).join('')}</tr>`;
+ const crow=`<tr><td class="nm">Present</td>${cols.map(s=>{const n=cnt(s);return`<td class="${s<t?'past':''}" style="color:var(--ok);font:700 15px 'Space Grotesk'">${n||'—'}</td>`}).join('')}</tr>`;
+ const rows=act.map(m=>`<tr class="${m.id===me?'me':''}"><td class="nm">${esc(m.name)}</td>${cols.map(s=>{const r=S.pres[m.id]?.d?.[s],b=bdayNear(m,s),can=canRow(m.id);
+  const inner=r?`${I(icon[r.s]||'help')}${lbl[r.s]||esc(r.s)}`:'—';
+  return`<td class="${s<t?'past':''} ${s===t?'now':''}"><button class="pill p-${r?esc(r.s):'none'}" data-act="pres" data-m="${esc(m.id)}" data-s="${s}" ${can||b?'':'disabled'}>${inner}${r?.n?I('note'):''}${r?.m?I('guitar'):''}${b?`<span style="color:hsl(36 90% 45%)">${I('cake')}</span>`:''}</button></td>`}).join('')}</tr>`).join('');
+ return`<div class="top"><h1>Presence</h1><span class="chip">Every second Tuesday</span></div><div class="card tw"><table class="g"><thead>${head}</thead><tbody>${crow}${rows}</tbody></table></div>`}
+
+function ledger(){const out=[];
+ for(const mid in S.members){const name=S.members[mid].name,pm=S.pay[mid]?.m||{},cm=S.conf[mid]?.m||{};
+  for(const ym of new Set([...Object.keys(pm),...Object.keys(cm)])){const p=payState(mid,ym);out.push({in:1,mid,name,desc:'Payment from '+name,ym,c:p.c,a:p.a,ok:p.st==='ok',t:pm[ym]?.t||cm[ym]?.at||''})}}
+ for(const id in S.costs){const c=S.costs[id];out.push({in:0,desc:c.description,ym:ymOf(c.year,c.month),c:c.comment,a:costTotal(c),ok:!!S.appr[id],t:c.t||''})}
+ return out.sort((a,b)=>b.t.localeCompare(a.t))}
+function vPot(){const mo=money(),all=ledger();const people=[...new Set(all.filter(e=>e.in).map(e=>e.name))].sort();
+ const list=all.filter(e=>(ledF==='all'||(ledF==='in')===!!e.in)&&(!ledP||e.name===ledP));
+ return`<div class="top"><h1>Pot &amp; ledger</h1></div><div class="pot"><div class="card potbig"><div style="color:var(--mf);font-weight:600">Pot</div><div class="num ${mo.pot>=0?'pos':'neg'}">${eur(mo.pot)}</div>${mo.st?`<div style="color:var(--mf);margin-top:8px">Starting amount: ${eur(mo.st)}</div>`:''}</div>
+ <div class="mini"><div class="card">Confirmed in<b class="pos">${eur(mo.ci)}</b></div><div class="card">Approved out<b class="neg">${eur(mo.co)}</b></div><div class="card">Pending in<b style="color:hsl(36 85% 42%)">${eur(mo.pi)}</b></div><div class="card">Pending out<b style="color:var(--orink)">${eur(mo.po)}</b></div></div></div>
+ <div class="top"><div class="seg">${[['all','All'],['in','▲ In'],['out','▼ Out']].map(([k,l])=>`<button data-act="ledf" data-k="${k}" class="${ledF===k?'on':''}">${l}</button>`).join('')}</div>
+ <select class="t" id="ledp" style="width:auto;min-height:40px"><option value="">Everyone</option>${people.map(p=>`<option ${p===ledP?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
+ <div class="led">${list.map(e=>`<div class="card le ${e.in?'':'out'}"><div style="color:${e.in?'var(--ok)':'var(--bad)'}">${I(e.in?'wallet':'coins')}</div><div class="tx"><b>${esc(e.desc)}</b><small>${ymLabel(e.ym)}${e.c?' · '+esc(e.c):''}</small></div><span class="badge ${e.ok?'ok':'pe'}">${e.ok?(e.in?'Confirmed':'Approved'):'Pending'}</span><span class="amt ${e.in?'pos':'neg'}">${e.in?'+':'-'}${eur(e.a)}</span></div>`).join('')||'<div class="empty">No entries.</div>'}</div>`}
+
+function vBirth(){const t=today();if(!bMonth)bMonth=t.slice(0,7);const[y,m]=bMonth.split('-').map(Number);
+ const first=new Date(Date.UTC(y,m-1,1)),days=new Date(Date.UTC(y,m,0)).getUTCDate(),lead=(first.getUTCDay()+6)%7;
+ const cells=[];for(let i=0;i<lead;i++)cells.push('<div class="day out"></div>');
+ for(let d=1;d<=days;d++){const ds=ymOf(y,m)+'-'+pad(d);const who=memberList().filter(x=>{const b=parseB(x.birthday);return b&&b.m===m&&b.d===d});
+  cells.push(`<button class="day ${ds===t?'today':''}" data-act="bday" data-d="${ds}"><b>${d}</b>${who.map(x=>`<span class="bchip">${esc(x.name)}</span>`).join('')}</button>`)}
+ return`<div class="top"><h1>${I('cake')} Birthdays</h1><span style="display:inline-flex;align-items:center;white-space:nowrap"><button class="ib" data-act="bprev" aria-label="Previous month">${I('left')}</button><b style="min-width:9em;text-align:center">${['January','February','March','April','May','June','July','August','September','October','November','December'][m-1]} ${y}</b><button class="ib" data-act="bnext" aria-label="Next month">${I('right')}</button></span></div>
+ <div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells.join('')}</div><p style="color:var(--mf);font-size:14px">Click any day to add someone’s birthday to it.</p>`}
+
+const GUIDE=[['Listen from the Heart','Be present for what your brother has to say. Be open and accepting towards any perspective or opinion. Set aside judgments and distractions. Listen without interrupting or preparing your response internally. Be fully present.'],
+['Take ownership','Share your personal experience from the heart, not generalizations, concepts or theories. No “you do this”, “we are that”. Use “I” language.'],
+['Keep it potent and to the point','Our time together is precious, use it wisely. Focus on how you felt, your insights, your challenges. Don’t get lost in the details or stories.'],
+['Be Spontaneous','Let go of planning. Speak what arises in the moment. Trust your impulses, take risks, and allow authenticity to guide you. This applies in general in the circle. Your authentic you is welcome.'],
+['Serve Self and Collective','Share with the intention to support your growth, others, and the group as a whole.'],
+['Be honest','Don’t re-tell old stories. Be as real and transparent as you can. Check-in: what is true for you in the moment.'],
+['Respect Confidentiality','If you speak about what happened in the circle elsewhere, only share your own experience without including names and reflect on your reasons for doing so. Spreading your experience is seen as something healing and supportive to the world, and for some personal confidentiality is really important in the same time. Take care when you share.'],
+['Show up consistently','Commit to being present—on time, sober, and mentally here. IMPORTANT: if you can’t attend, let the group know (ideally 3 days ahead). Repeatedly not responding to polls or logistical inquiries, can lead to exclusion of the circle.'],
+['Ask for permission','We don’t try to “fix” our brothers or solve their problems. Sometimes a reflection can open doors though. They are welcome. ALWAYS ask for permission first, and keep it potent and in service of the other person.'],
+['Confrontation with compassion','We aim for a space of true growth and evolution. It can’t always be comfortable. Sometimes it requires us to go towards the edge of what feels safe. To reveal more. To share a projection. To confront a brother. Always and only from the heart, in the interest of the receiver and with the intention to create deeper connection and growth.'],
+['Responsibility / co ownership','All of us are responsible to make sure that what’s happening in the circle is serving the group, finding a good balance between surrender and taking care.']];
+function vGuide(){return`<div class="top"><h1>Guidelines</h1></div><div class="gl">${GUIDE.map(([h,p],i)=>`<div class="card"><span class="gn">${i+1}</span><div><h3>${h}</h3><p>${p}</p></div></div>`).join('')}
+ <div class="card"><span class="gn">12</span><div><h3>Commitment</h3><p><i>We commit to this group and to being there for each other. We each prioritise the circle and we come whenever we can.</i></p>
+ <p style="margin-top:10px;color:var(--ink);font-weight:600">What it is / what this means in practice</p><ul class="ok-ul"><li>We acknowledge we are each part of this group body. We show up not just for ourselves but also for each other.</li><li>We prioritise this circle and organise our life to make sure we can come.</li><li>We understand there are times when attending is just not possible; in that case we send a short message in the group.</li><li>We respect and honour the time of the group. We start and close together. That means we will wait for you. If you can’t make it on time or have to leave early: check in with the group/host.</li></ul>
+ <p style="margin-top:10px;color:var(--ink);font-weight:600">What it’s not</p><ul class="no-ul"><li>An obligation to attend at the expense of our families, health or important personal responsibilities.</li><li>About perfection, keeping score or proving our worth through attendance.</li><li>A social gathering that we attend only when convenient or when we feel like it.</li></ul></div></div></div>`}
+
+function vAccount(){const mid=meId(),m=S.members[mid]||{},s=S.settings;
+ const by=m.birthday?(m.birth_year?m.birth_year+m.birthday.slice(4):m.birthday):'';
+ let h=`<div class="top"><h1>Settings</h1></div><div class="set"><form class="card" id="prof"><h2>My profile</h2>
+ <label class="f" for="pf-n">My name in the group</label><input class="t" id="pf-n" value="${esc(m.name)}" required>
+ <div class="grid2"><div><label class="f" for="pf-e">Email (for reminders)</label><input class="t" id="pf-e" type="email" value="${esc(m.email)}"></div>
+ <div><label class="f" for="pf-p">WhatsApp, with country code</label><input class="t" id="pf-p" inputmode="tel" placeholder="351912345678" value="${esc(m.phone)}"></div></div>
+ <label class="f" for="pf-b">Birthday (year optional, shows “turning N”)</label><input class="t" id="pf-b" type="date" value="${esc(by)}">
+ <div class="row"><button class="btn p">Save profile</button><button class="btn" type="button" data-act="chpin">Change PIN</button><span class="sp"></span><button class="btn g" type="button" data-act="logout">Log out</button></div></form>`;
+ if(ME.owner){h+=`<form class="card" id="fin"><h2>Financial setup</h2><div class="grid2">
+ <div><label class="f" for="fs-s">Start amount (€)</label><input class="t" id="fs-s" type="number" step="0.01" value="${esc(s.start_amount??0)}"></div>
+ <div><label class="f" for="fs-f">Monthly fee (€)</label><input class="t" id="fs-f" type="number" step="0.01" value="${esc(s.monthly_fee??15)}"></div>
+ <div><label class="f" for="fs-v">Venue cost / session (€)</label><input class="t" id="fs-v" type="number" step="0.01" value="${esc(s.venue_cost_per_session??0)}"></div>
+ <div><label class="f" for="fs-l">Venue name</label><input class="t" id="fs-l" value="${esc(s.venue_label||'')}"></div>
+ <div><label class="f" for="fs-h">Account holder</label><input class="t" id="fs-h" value="${esc(s.holder||'')}"></div>
+ <div><label class="f" for="fs-i">IBAN</label><input class="t" id="fs-i" value="${esc(s.iban||'')}"></div>
+ <div><label class="f" for="fs-b">BIC</label><input class="t" id="fs-b" value="${esc(s.bic||'')}"></div></div>
+ <div class="row"><button class="btn p">Save settings</button></div></form>
+ <div class="card"><h2>Members</h2>${memberList().sort((a,b)=>(a.is_active===false)-(b.is_active===false)).map(x=>`<div class="mrow ${x.is_active===false?'paused':''}"><span class="av">${esc(x.name[0]||'?')}</span><div class="tx"><b>${esc(x.name)}${x.is_active===false?' (paused)':''}</b>${x.is_admin?' <span class="badge ok">admin</span>':''}<small>${esc([x.email,x.phone&&'+'+x.phone].filter(Boolean).join(' · ')||'no contact details')}${S.pins[x.id]?'':' · no PIN yet'}</small></div>
+ <button class="ib" data-act="medit" data-m="${esc(x.id)}" aria-label="Edit">${I('pen')}</button></div>`).join('')}
+ <form class="row" id="addm"><input class="t sp" id="am" placeholder="New member name" required><button class="btn">${I('plus')}Add</button></form></div>
+ <div class="card"><h2>Data export</h2><p style="color:var(--mf);margin:4px 0 0">Every record as one JSON file.</p><div class="row"><button class="btn" data-act="export">Download JSON</button><button class="btn g" data-act="exportcopy">Copy JSON</button></div></div>`}
+ else h+=`<div class="note">Admins manage the money confirmations, members and settings.</div>`;
+ return h+'</div>'}
+
+// ---------- dialogs ----------
+let D=null;
+function openD(html,ctx){D=ctx||{};$('#dlg').innerHTML=html;$('#ov').classList.add('on');setTimeout(()=>$('#dlg').querySelector('input:not([type=checkbox]),textarea,button')?.focus(),30)}
+function closeD(){$('#ov').classList.remove('on');D=null}
+const footBtns=b=>`<div class="row">${b}<span class="sp"></span><button class="btn g" type="button" data-act="close">Cancel</button></div>`;
+
+function dPay(mid,ym){const m=S.members[mid],p=payState(mid,ym),can=canRow(mid);
+ const head=`<h2>${esc(m.name)}</h2><p class="sub">${ymLabel(ym)}</p>`;
+ if(p.st==='ok'){openD(head+`<div class="note" style="background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)"><b>Confirmed — ${eur(p.a)}</b>${p.at?'<br>on '+esc(new Date(p.at).toLocaleDateString('en-GB')):''}</div>${p.c?`<p style="white-space:pre-line">${esc(p.c)}</p>`:''}`+
+  footBtns(ME.owner?`<button class="btn" data-act="unconfirm">Unconfirm</button><button class="btn d" data-act="paydel">Delete</button>`:''),{mid,ym});return}
+ const rt=`Hi ${m.name}, a friendly reminder for our men's circle contribution for ${ymLabel(ym)}: ${eur(fee())}.\n\n${bankText()}\n\nSent ${new Date().toLocaleDateString('en-GB')}`;
+ const mail=m.email?`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent("Men's Group — Payment reminder for "+ymLabel(ym))}&body=${encodeURIComponent(rt)}`:'';
+ openD(head+`<form id="payf"><label class="f" for="pa">Amount (€)</label><input class="t" id="pa" type="number" step="0.01" min="0" placeholder="default ${fee()}" value="${p.st==='pend'?esc(p.a):''}" ${can?'':'disabled'}>
+ <label class="chk" id="splitw" hidden><input type="checkbox" id="psplit"><span id="splitl"></span></label>
+ <label class="f" for="pc">Comment</label><textarea class="t" id="pc" placeholder="I commit to my men circle :)" ${can?'':'disabled'}>${esc(p.c||'')}</textarea>${bankBlock()}
+ <div class="row"><button class="btn p" ${can?'':'disabled'}>Save</button>${ME.owner?`<button class="btn ok" type="button" data-act="confirm">Confirm</button>${p.st==='pend'?'<button class="btn d" type="button" data-act="paydel">Delete</button>':''}`:''}<span class="sp"></span><button class="btn g" type="button" data-act="close">Cancel</button></div></form>
+ ${p.st==='none'||p.st==='pend'?`<div class="bank" style="background:none;border:1px dashed var(--line)"><b>Remind ${esc(m.name)}</b><br>${m.email?`Email: <a href="${esc(mail)}">${esc(m.email)}</a>`:'No email on file.'}${m.phone?` · <a href="https://wa.me/${esc(m.phone)}?text=${encodeURIComponent(rt)}" target="_blank" rel="noopener">Send WhatsApp</a>`:''}<div class="row" style="margin-top:8px"><button class="btn" type="button" data-act="copytxt">Copy reminder text</button></div></div>`:''}`,{mid,ym,rt});
+ splitUI()}
+function splitUI(){const a=parseFloat($('#pa')?.value),f=fee(),w=$('#splitw');if(!w)return;if(a>=2*f){const n=Math.floor(a/f),i=MONTHS.indexOf(D.ym);
+ w.hidden=false;$('#splitl').textContent=`Split across ${n} months (${eur(f)} each): ${MONTHS.slice(i,i+n).map(ymLabel).join(', ')}`}else{w.hidden=true;$('#psplit').checked=false}}
+async function savePay(confirmToo){const{mid,ym}=D;const raw=$('#pa').value.trim(),c=$('#pc').value.trim();const map=clone(S.pay[mid]?.m);const t=new Date().toISOString();
+ if(raw===''&&!confirmToo){delete map[ym];closeD();return setMap('pay/'+mid,'m',map)}
+ const a=raw===''?fee():Math.round(parseFloat(raw)*100)/100;if(!(a>=0)){toast('Enter a valid amount');return}
+ const months=[];if($('#psplit').checked){const n=Math.floor(a/fee()),i=MONTHS.indexOf(ym);for(const x of MONTHS.slice(i,i+n))if(payState(mid,x).st!=='ok'){map[x]={a:fee(),c,t};months.push(x)}}else{map[ym]={a,c,t};months.push(ym)}
+ closeD();if(!await setMap('pay/'+mid,'m',map))return;
+ if(confirmToo){const cm=clone(S.conf[mid]?.m);for(const x of months)cm[x]={a:map[x].a,at:t};await setMap('conf/'+mid,'m',cm)}}
+
+function dCost(desc,ym,venue){const cs=costsAt(desc,ym,venue),c=cs[0],s=S.settings,vl=s.venue_label||'Venue';
+ const canEdit=ME.canWrite&&(ME.owner||(!venue&&!(c&&S.appr[c.id])));
+ const title=`<h2>${esc(venue?vl:desc)}</h2><p class="sub">${ymLabel(ym)}</p>`;
+ if(c&&S.appr[c.id]){openD(title+`<div class="note" style="background:var(--costbg);color:var(--costink)"><b>Approved — ${eur(costTotal(c))}</b>${venue?`<br>${eur(c.amount)} × ${c.times} sessions`:''}</div>${c.comment?`<p style="white-space:pre-line">${esc(c.comment)}</p>`:''}`+
+  footBtns(ME.owner?`<button class="btn" data-act="unapprove">Unapprove</button><button class="btn d" data-act="costdel">Delete</button>`:''),{id:c.id,desc,ym,venue});return}
+ const nSess=SESS.filter(x=>x.startsWith(ym)).length||2;
+ if(venue&&!c&&!Number(s.venue_cost_per_session)){openD(title+'<div class="note">Set venue cost/session in Settings first.</div>'+footBtns(''));return}
+ const dis=canEdit?'':'disabled';
+ openD(title+`<form id="costf">${venue?`<div class="grid2"><div><label class="f" for="cs">Sessions</label><input class="t" id="cs" type="number" min="0" step="1" value="${c?c.times:nSess}" ${dis}></div><div><label class="f" for="ca">Per session (€)</label><input class="t" id="ca" type="number" step="0.01" value="${c?c.amount:s.venue_cost_per_session}" ${dis}></div></div><p id="cform" style="color:var(--mf)"></p>`
+ :`<label class="f" for="ca">Amount (€)</label><input class="t" id="ca" type="number" step="0.01" min="0" value="${c?c.amount:''}" ${dis} required>`}
+ <label class="f" for="cn">Note</label><textarea class="t" id="cn" ${dis}>${esc(c?.comment||'')}</textarea>
+ <div class="row"><button class="btn p" ${dis}>${c?'Save':'Add cost'}</button>${c&&canEdit?'<button class="btn d" type="button" data-act="costdel">Delete</button>':''}${c&&ME.owner?'<button class="btn ok" type="button" data-act="approve">Approve</button>':''}<span class="sp"></span><button class="btn g" type="button" data-act="close">Cancel</button></div></form>`,{id:c?.id,desc,ym,venue});
+ if(venue)venueCalc()}
+function venueCalc(){const a=parseFloat($('#ca')?.value)||0,n=parseInt($('#cs')?.value)||0,el=$('#cform');if(el)el.textContent=`${eur(a)} × ${n} = ${eur(a*n)}`}
+async function saveCost(){const{id,desc,ym,venue}=D;const a=Math.round(parseFloat($('#ca').value)*100)/100;if(!(a>=0)){toast('Enter a valid amount');return}
+ const [y,m]=ym.split('-').map(Number);const body={description:venue?(S.settings.venue_label||'Venue'):desc,amount:a,month:m,year:y,times:venue?Math.max(0,parseInt($('#cs').value)||0):1,is_venue:!!venue,comment:$('#cn').value.trim(),t:id?S.costs[id].t:new Date().toISOString()};
+ closeD();await write(()=>(id?db.doc('costs/'+id):db.collection('costs').doc()).set(body));newCats=newCats.filter(x=>x!==desc)}
+const apprSet=(id,v)=>{const c=clone(S.appr);if(v)c[id]=v;else delete c[id];return write(()=>db.doc('appr/costs').set({c}))};
+
+const STAT=[['present','Present','check'],['maybe','Maybe','help'],['not','Not','x'],['host','Host','crown'],['co-host','Co-host','users']];
+function dPres(mid,s){const m=S.members[mid],r=S.pres[mid]?.d?.[s],b=bdayNear(m,s),can=canRow(mid);
+ D={mid,s,st:r?.s||'',music:!!r?.m,n:r?.n||''};
+ openD(`<h2>${esc(m.name)}</h2><p class="sub">${WD[dParse(s).getUTCDay()]} ${dLabel(s)} ${s.slice(0,4)}</p>${b?`<div class="note" style="color:hsl(30 80% 30%)">${I('cake')} Birthday on ${dLabel(b.date)}${b.turn?` — turning ${b.turn}`:''}</div>`:''}
+ ${can?`<div class="stat" id="stat"></div><div id="presx"></div><div class="row"><button class="btn p" data-act="presok" id="presok">OK</button>${r?'<button class="btn d" data-act="presclr">Clear entry</button>':''}<span class="sp"></span><button class="btn g" data-act="close">Cancel</button></div>
+ ${!r&&m.phone?`<p style="margin-top:12px"><a href="https://wa.me/${esc(m.phone)}?text=${encodeURIComponent(`Hi ${m.name}, are you joining our men's circle on ${dLabel(s)}? Please let us know! 🙏`)}" target="_blank" rel="noopener">Nudge via WhatsApp</a></p>`:''}`:footBtns('')}`,D);
+ if(can)presUI()}
+function presUI(){$('#stat').innerHTML=STAT.map(([k,l,i])=>`<button class="st s-${k} ${D.st===k?'sel':''}" data-act="pst" data-k="${k}">${I(D.st===k?'check':i)}${l}</button>`).join('');
+ $('#presx').innerHTML=D.st==='not'?`<label class="f" for="pn">Reason (required)</label><textarea class="t" id="pn">${esc(D.n)}</textarea>`
+ :`<label class="chk"><input type="checkbox" id="pm" ${D.music?'checked':''}>${I('guitar')} Provide music</label><label class="f" for="pn">Note</label><textarea class="t" id="pn">${esc(D.n)}</textarea>`;
+ presOk()}
+function presOk(){const b=$('#presok');if(b)b.disabled=!D.st||(D.st==='not'&&!($('#pn')?.value.trim()))}
+
+function dBday(ds){const[,mm,dd]=ds.split('-').map(Number);const on=memberList().filter(x=>{const b=parseB(x.birthday);return b&&b.m===mm&&b.d===dd});
+ openD(`<h2>${dd} ${MON[mm-1]}</h2><p class="sub">Birthdays on this day</p>${on.length?on.map(x=>`<div class="mrow"><span class="av">${esc(x.name[0])}</span><div class="tx"><b>${esc(x.name)}</b></div><input class="t" style="width:100px" placeholder="Year" inputmode="numeric" data-by="${esc(x.id)}" value="${esc(x.birth_year||'')}" ${ME.canWrite?'':'disabled'}><button class="ib" data-act="brm" data-m="${esc(x.id)}" aria-label="Remove" ${ME.canWrite?'':'disabled'}>${I('x')}</button></div>`).join(''):'<p style="color:var(--mf)">Nobody yet.</p>'}
+ <label class="f" for="bya">Add a member — year of birth (optional)</label><input class="t" id="bya" inputmode="numeric" placeholder="e.g. 1984">
+ <div style="max-height:240px;overflow:auto;margin-top:8px">${memberList().map(x=>`<button class="btn g" style="width:100%;justify-content:space-between" data-act="badd" data-m="${esc(x.id)}" ${ME.canWrite?'':'disabled'}><span>${esc(x.name)}</span><small style="color:var(--mf)">${x.birthday?dLabel(x.birthday):'no birthday'}</small></button>`).join('')}</div>`+footBtns(''),{ds})}
+const mUpd=(id,data)=>write(()=>db.doc('members/'+id).update(data));
+
+function dMember(id){const x=S.members[id];
+ openD(`<h2>Edit ${esc(x.name)}</h2><form id="mf"><label class="f" for="me-n">Name</label><input class="t" id="me-n" value="${esc(x.name)}" required>
+ <div class="grid2"><div><label class="f" for="me-e">Email</label><input class="t" id="me-e" value="${esc(x.email||'')}"></div><div><label class="f" for="me-p">Phone (digits, country code)</label><input class="t" id="me-p" value="${esc(x.phone||'')}"></div></div>
+ <div class="row"><button class="btn p">Save</button><button class="btn" type="button" data-act="mtoggle">${x.is_active===false?'Activate':'Pause'}</button><button class="btn" type="button" data-act="madmin">${x.is_admin?'Remove admin':'Make admin'}</button><button class="btn" type="button" data-act="mpin" ${S.pins[id]?'':'disabled'}>Reset PIN</button><button class="btn d" type="button" data-act="mdel">Delete</button><span class="sp"></span><button class="btn g" type="button" data-act="close">Cancel</button></div></form>`,{id})}
+
+const pinCall=(fn,args)=>write(async()=>{const r=await rpc(fn,{p_token:TOKEN,...args});if(r.error){if(r.error==='auth')authLost();throw{code:r.error}}});
+
+function exportJSON(){return JSON.stringify({app:'My Men Circle',exported_at:new Date().toISOString(),...S},null,2)}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch{toast('Copy was blocked by the browser')}}
+
+// ---------- events ----------
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');
+ if(e.target.id==='ov'){closeD();return}
+ if(!el)return;const a=el.dataset.act,ds=el.dataset;
+ switch(a){
+ case'close':closeD();break;
+ case'wprev':wStart=Math.max(0,wStart-1);render();break;case'wnext':wStart=Math.min(MONTHS.length-7,wStart+1);render();break;
+ case'pprev':pStart=Math.max(0,pStart-1);render();break;case'pnext':pStart=Math.min(SESS.length-7,pStart+1);render();break;
+ case'bprev':case'bnext':{let[y,m]=bMonth.split('-').map(Number);m+=a==='bnext'?1:-1;if(m<1){m=12;y--}if(m>12){m=1;y++}bMonth=ymOf(y,m);render();break}
+ case'ledf':ledF=ds.k;render();break;
+ case'pay':dPay(ds.m,ds.ym);break;
+ case'confirm':await savePay(true);break;
+ case'unconfirm':{const{mid,ym}=D,cm=clone(S.conf[mid]?.m);delete cm[ym];closeD();await setMap('conf/'+mid,'m',cm);break}
+ case'paydel':{const{mid,ym}=D;closeD();const pm=clone(S.pay[mid]?.m);delete pm[ym];await setMap('pay/'+mid,'m',pm);if(S.conf[mid]?.m?.[ym]){const cm=clone(S.conf[mid].m);delete cm[ym];await setMap('conf/'+mid,'m',cm)}break}
+ case'copytxt':copy(D.rt);break;
+ case'cost':dCost(ds.d,ds.ym,!!ds.v);break;
+ case'approve':{const{id}=D;closeD();await apprSet(id,{a:costTotal(S.costs[id]),at:new Date().toISOString()});break}
+ case'unapprove':{const{id}=D;closeD();await apprSet(id,null);break}
+ case'costdel':{const{id}=D;closeD();if(S.appr[id])await apprSet(id,null);await write(()=>db.doc('costs/'+id).delete());break}
+ case'rename':openD(`<h2>Rename category</h2><form id="renf"><label class="f" for="rn">New name</label><input class="t" id="rn" value="${esc(ds.d)}" required>${footBtns('<button class="btn p">Rename</button>')}</form>`,{old:ds.d});break;
+ case'pres':dPres(ds.m,ds.s);break;
+ case'pst':D.n=$('#pn')?.value||D.n;if(D.st!=='not')D.music=$('#pm')?.checked??D.music;D.st=ds.k;presUI();break;
+ case'presok':{const{mid,s}=D,n=($('#pn')?.value||'').trim(),music=D.st!=='not'&&!!$('#pm')?.checked;const map=clone(S.pres[mid]?.d);map[s]={s:D.st,n,m:music};closeD();await setMap('pres/'+mid,'d',map);break}
+ case'presclr':{const{mid,s}=D,map=clone(S.pres[mid]?.d);delete map[s];closeD();await setMap('pres/'+mid,'d',map);break}
+ case'bday':dBday(ds.d);break;
+ case'brm':await mUpd(ds.m,{birthday:null,birth_year:null});dBday(D.ds);break;
+ case'badd':{const y=parseInt($('#bya').value),data={birthday:D.ds};if(y>1900&&y<=new Date().getFullYear())data.birth_year=y;await mUpd(ds.m,data);dBday(D.ds);break}
+ case'logout':rpc('mmc_logout',{p_token:TOKEN}).catch(()=>{});authLost();location.hash='';$('#main').innerHTML='';render();break;
+ case'madmin':{const{id}=D;closeD();await mUpd(id,{is_admin:!S.members[id].is_admin});break}
+ case'chpin':openD(`<h2>Change PIN</h2><form id="pinf"><label class="f" for="np">New PIN (4–6 digits)</label><input class="t pin" id="np" type="password" inputmode="numeric" maxlength="6" required><label class="f" for="np2">Repeat</label><input class="t pin" id="np2" type="password" inputmode="numeric" maxlength="6" required>${footBtns('<button class="btn p">Save PIN</button>')}</form>`);break;
+ case'medit':dMember(ds.m);break;
+ case'mtoggle':{const{id}=D;closeD();await mUpd(id,{is_active:S.members[id].is_active===false});break}
+ case'mpin':{const{id}=D;closeD();if(await pinCall('mmc_reset_pin',{p_member:id})){delete S.pins[id];sched();toast('PIN reset — he chooses a new one at next login')}break}
+ case'mdel':if(el.dataset.sure){const{id}=D;closeD();for(const p of['pay','conf','pres','members'])await write(()=>db.doc(p+'/'+id).delete())}else{el.dataset.sure=1;el.textContent='Tap again to delete'}break;
+ case'export':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportJSON()],{type:'application/json'}));a.download='my-men-circle-data-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);break}
+ case'exportcopy':copy(exportJSON());break;
+ }});
+document.addEventListener('input',e=>{if(e.target.id==='pa')splitUI();if(e.target.id==='ca'||e.target.id==='cs')venueCalc();if(e.target.id==='pn')presOk()});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='lg-m')loginPins();if(t.id==='ledp'){ledP=t.value;render()}
+ if(t.id==='pm'&&t.checked&&D){D.st='present';D.music=true;D.n=$('#pn').value;presUI()}
+ if(t.dataset.by){const y=parseInt(t.value);await mUpd(t.dataset.by,{birth_year:y>1900?y:null})}});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+ if(f.id==='lg'){const mid=$('#lg-m').value,p=$('#lg-p')?.value||'',err=$('#lg-err');if(!mid)return;
+  if(!/^\d{4,6}$/.test(p)){err.textContent='A PIN is 4 to 6 digits.';return}
+  const p2=$('#lg-p2');if(p2&&p!==p2.value){err.textContent='The two PINs don’t match.';return}
+  let r;try{r=await rpc('mmc_login',{p_member:mid,p_pin:p})}catch{err.textContent='No connection — try again.';return}
+  if(r.error){err.textContent=({wrong_pin:'Wrong PIN. Forgot it? An admin can reset it.',locked:'Too many tries — wait 15 minutes, or ask an admin to reset your PIN.',no_member:'That name is no longer active.',bad_pin_format:'A PIN is 4 to 6 digits.'})[r.error]||'Could not log in.';return}
+  TOKEN=r.token;try{localStorage.setItem('mmc_token',TOKEN)}catch{};err.textContent='Opening…';await load();if(!location.hash)location.hash='payment';render()}
+ if(f.id==='payf')await savePay(false);
+ if(f.id==='costf')await saveCost();
+ if(f.id==='addcat'){const v=$('#nc').value.trim();if(!v)return;if(!newCats.includes(v))newCats.push(v);render();dCost(v,MONTHS[wStart+Math.max(0,Math.min(6,curIdx()-wStart))],false)}
+ if(f.id==='renf'){const nn=$('#rn').value.trim(),old=D.old;closeD();if(!nn||nn===old)return;for(const[id,c]of Object.entries(S.costs))if(!c.is_venue&&c.description===old)await write(()=>db.doc('costs/'+id).update({description:nn}));newCats=newCats.map(x=>x===old?nn:x)}
+ if(f.id==='prof'){const mid=meId(),b=$('#pf-b').value,data={name:$('#pf-n').value.trim(),email:$('#pf-e').value.trim(),phone:$('#pf-p').value.replace(/\D/g,'')};
+  if(b){data.birthday=b;const y=+b.slice(0,4);data.birth_year=y<new Date().getFullYear()?y:null}else{data.birthday=null;data.birth_year=null}
+  if(await mUpd(mid,data))toast('Profile saved')}
+ if(f.id==='pinf'){const p=$('#np').value;if(!/^\d{4,6}$/.test(p)||p!==$('#np2').value){toast('PINs must match and be 4–6 digits');return}closeD();if(await pinCall('mmc_set_pin',{p_pin:p}))toast('PIN changed')}
+ if(f.id==='fin'){const n=id=>Number($(id).value)||0;if(await write(()=>db.doc('circle/settings').set({start_amount:n('#fs-s'),monthly_fee:n('#fs-f'),venue_cost_per_session:n('#fs-v'),venue_label:$('#fs-l').value.trim(),holder:$('#fs-h').value.trim(),iban:$('#fs-i').value.trim(),bic:$('#fs-b').value.trim()})))toast('Settings saved')}
+ if(f.id==='addm'){const n=$('#am').value.trim();if(n)await write(()=>db.collection('members').doc().set({name:n,is_active:true,is_admin:false,phone:'',email:''}))}
+ if(f.id==='mf'){const{id}=D;const data={name:$('#me-n').value.trim(),email:$('#me-e').value.trim(),phone:$('#me-p').value.replace(/\D/g,'')};closeD();await mUpd(id,data)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&D)closeD()});
+$('#burger').onclick=()=>{navOpen=!navOpen;render()};
+const route=()=>{const h=location.hash.slice(1);view=NAV.some(n=>n[0]===h)?h:'payment';navOpen=false;render()};
+addEventListener('hashchange',route);route();
+
+// ---------- data ----------
+(async()=>{
+ if(needCfg)return;
+ if(TOKEN)await load();if(!TOKEN)loadPublic();
+ // keep everyone's screen fresh: reload every 20 s while the page is visible, and when it comes back into view
+ setInterval(()=>{if(TOKEN&&!document.hidden)load();else if(!TOKEN&&offline)loadPublic()},20000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TOKEN)load()});
+})();
+}
+</script>
+</body>
+</html>
