@@ -1,0 +1,19 @@
+name: Keep Supabase awake
+# Free Supabase projects pause after a week without database activity.
+# This asks the database for the member list every 3 days, so it stays awake.
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping database
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+            "https://davrnsqevwqxqatzsgio.supabase.co/rest/v1/rpc/mmc_public" \
+            -H "apikey: sb_publishable_blaRYZSK7PIQZcJLFAUJzw_IoeiECZY" \
+            -H "Content-Type: application/json" -d '{}')
+          echo "Supabase answered HTTP $code"
+          test "$code" = "200"
