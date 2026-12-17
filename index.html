@@ -210,7 +210,8 @@ const MONTHS=[];for(let y=2025;y<=2028;y++)for(let m=1;m<=12;m++)MONTHS.push(ymO
 const SESS=[];{let d=dParse('2026-06-16');for(let i=0;i<80;i++){SESS.push(dStr(d));d=new Date(d.getTime()+14*864e5)}}
 const fee=()=>Number(S.settings.monthly_fee??15);
 const byName=(a,b)=>a.name.localeCompare(b.name);
-const memberList=()=>Object.entries(S.members).map(([id,m])=>({id,...m})).sort(byName);
+const memberList=()=>Object.entries(S.members).filter(([,m])=>!m.deleted).map(([id,m])=>({id,...m})).sort(byName);
+const moneyIds=()=>[...new Set([...Object.keys(S.pay),...Object.keys(S.conf)])];
 const active=()=>memberList().filter(m=>m.is_active!==false);
 const meId=()=>loaded&&ME.mid&&S.members[ME.mid]?ME.mid:null;
 const canRow=mid=>ME.canWrite&&(ME.owner||mid===meId());
@@ -225,7 +226,7 @@ const setMap=(path,key,map)=>write(()=>db.doc(path).set({[key]:map}));
 function payState(mid,ym){const c=S.conf[mid]?.m?.[ym],p=S.pay[mid]?.m?.[ym];if(c)return{st:'ok',a:c.a,c:p?.c||'',at:c.at};if(p)return{st:'pend',a:p.a,c:p.c||''};return{st:'none'}}
 const costTotal=c=>Math.round((Number(c.amount)||0)*(Number(c.times)||1)*100)/100;
 function money(){let ci=0,co=0,pi=0,po=0;
- for(const mid in S.members){const pm=S.pay[mid]?.m||{},cm=S.conf[mid]?.m||{};
+ for(const mid of moneyIds()){const pm=S.pay[mid]?.m||{},cm=S.conf[mid]?.m||{};
   for(const ym in cm)ci+=Number(cm[ym].a)||0;for(const ym in pm)if(!cm[ym])pi+=Number(pm[ym].a)||0}
  for(const id in S.costs){const t=costTotal(S.costs[id]);if(S.appr[id])co+=Number(S.appr[id].a)||0;else po+=t}
  const st=Number(S.settings.start_amount)||0;return{pot:st+ci-co,ci,co,pi,po,st}}
@@ -298,7 +299,7 @@ function vPresence(){const t=today();if(pStart===null){pStart=SESS.findIndex(s=>
  return`<div class="top"><h1>Presence</h1><span class="chip">Every second Tuesday</span></div><div class="card tw"><table class="g"><thead>${head}</thead><tbody>${crow}${rows}</tbody></table></div>`}
 
 function ledger(){const out=[];
- for(const mid in S.members){const name=S.members[mid].name,pm=S.pay[mid]?.m||{},cm=S.conf[mid]?.m||{};
+ for(const mid of moneyIds()){const name=S.members[mid]?.name||'Former member',pm=S.pay[mid]?.m||{},cm=S.conf[mid]?.m||{};
   for(const ym of new Set([...Object.keys(pm),...Object.keys(cm)])){const p=payState(mid,ym);out.push({in:1,mid,name,desc:'Payment from '+name,ym,c:p.c,a:p.a,ok:p.st==='ok',t:pm[ym]?.t||cm[ym]?.at||''})}}
  for(const id in S.costs){const c=S.costs[id];out.push({in:0,desc:c.description,ym:ymOf(c.year,c.month),c:c.comment,a:costTotal(c),ok:!!S.appr[id],t:c.t||''})}
  return out.sort((a,b)=>b.t.localeCompare(a.t))}
@@ -466,7 +467,10 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-act
  case'medit':dMember(ds.m);break;
  case'mtoggle':{const{id}=D;closeD();await mUpd(id,{is_active:S.members[id].is_active===false});break}
  case'mpin':{const{id}=D;closeD();if(await pinCall('mmc_reset_pin',{p_member:id})){delete S.pins[id];sched();toast('PIN reset — he chooses a new one at next login')}break}
- case'mdel':if(el.dataset.sure){const{id}=D;closeD();for(const p of['pay','conf','pres','members'])await write(()=>db.doc(p+'/'+id).delete())}else{el.dataset.sure=1;el.textContent='Tap again to delete'}break;
+ case'mdel':if(el.dataset.sure){const{id}=D,x=S.members[id];closeD();
+  // keep his payments in the pot: mark him removed instead of deleting his records
+  if(await write(()=>db.doc('members/'+id).set({name:x.name,deleted:true,is_active:false,is_admin:false}))){await pinCall('mmc_reset_pin',{p_member:id});toast(x.name+' removed — his payments stay in the pot')}}
+ else{el.dataset.sure=1;el.textContent='Tap again to remove (payments stay)'}break;
  case'export':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportJSON()],{type:'application/json'}));a.download='my-men-circle-data-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);break}
  case'exportcopy':copy(exportJSON());break;
  }});
